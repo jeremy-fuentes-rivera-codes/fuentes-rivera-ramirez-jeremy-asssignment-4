@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 			if (info.length === 0) {
 				const p = document.createElement("p");
-				p.textContent = "No pass-ups were found for this date.";
+				p.textContent = "No pass-ups were found for this date. Please choose another date.";
 				container.append(p)
 			} else {
 				// Finding the key that is the route name
@@ -223,7 +223,14 @@ document.addEventListener("DOMContentLoaded", () => {
 		}
 	};
 
+	const dateInput = document.getElementById("date");
+	const searchButton = document.getElementById("search");
 
-	console.log(calculateRelevantInformation("2030-01-02"))
-	showData("2030-01-02")
+	searchButton.addEventListener("click", () => {
+		if (dateInput.value === "") {
+			document.getElementById("table").textContent = "Please choose a date.";
+		} else {
+			showData(dateInput.value);
+		}
+	});
 });
