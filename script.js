@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
 	// Fetching Data
 	const load = async (date) => {
-		try {
 			let url = "https://data.winnipeg.ca/resource/mer2-irmb.json";
 
 			const filteredUrl = `${url}?` +
@@ -18,9 +17,6 @@ document.addEventListener("DOMContentLoaded", () => {
 			// Parse the JSON response into a JavaScript object(array)
 			const data = await response.json(); // Parsing the data	
 			return data;
-		} catch (error) {
-			console.error("Failed to fetch Transit Pass-ups data", error.message);
-		}
 	};
 
 	// Calculating values to display
@@ -28,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
 		const records = await load(date);
 		
 		if (records.length === 0) {
-			return {};
+			return records; // Empty object
 		} else {
 			let fullBusCounter = 0;
 			let wheelchairCounter = 0;
@@ -93,128 +89,141 @@ document.addEventListener("DOMContentLoaded", () => {
 		const container = document.getElementById("table");
 		container.innerHTML = ""; // Clears the previous results
 
-		const info = await calculateRelevantInformation(date);
+		try{
+			const info = await calculateRelevantInformation(date);
 
-		// Finding the key that is the route name
-		let topRoute = "";
-		let topRouteCount = 0;
-		for (const key in info) {
-			if ((key !== "Full Bus Pass-Up") && (key !== "Wheelchair User Pass-Up") && (key !== "lastPassUps")) {
-				topRoute = key;
-				topRouteCount = info[key];
+			if (info.length === 0) {
+				const p = document.createElement("p");
+				p.textContent = "No pass-ups were found for this date.";
+				container.append(p)
+			} else {
+				// Finding the key that is the route name
+				let topRoute = "";
+				let topRouteCount = 0;
+				for (const key in info) {
+					if ((key !== "Full Bus Pass-Up") && (key !== "Wheelchair User Pass-Up") && (key !== "lastPassUps")) {
+						topRoute = key;
+						topRouteCount = info[key];
+					}
+				}
+
+				// Table 1: Summary 
+				const summaryTable = document.createElement("table");
+				const summaryHead = document.createElement("thead");
+				const summaryHeadRow = document.createElement("tr");
+
+				const thFullBus = document.createElement("th");
+				const thWheelchair = document.createElement("th");
+				const thTopRoute = document.createElement("th");
+				
+				thFullBus.textContent = "Full Bus Pass-Ups";
+				thWheelchair.textContent = "Wheelchair Pass-Ups";
+				thTopRoute.textContent = "Most Reported Route";
+
+				summaryHeadRow.appendChild(thFullBus);
+				summaryHeadRow.appendChild(thWheelchair);
+				summaryHeadRow.appendChild(thTopRoute);
+				summaryHead.appendChild(summaryHeadRow);
+
+				// Creating the body of the table 1
+				const summaryBody = document.createElement("tbody");
+				const summaryRow = document.createElement("tr");
+
+				const tdFullBus = document.createElement("td");
+				const tdWheelchair = document.createElement("td");
+				const tdTopRoute = document.createElement("td");
+
+				tdFullBus.textContent = info["Full Bus Pass-Up"];
+				tdWheelchair.textContent = info["Wheelchair User Pass-Up"];		
+				tdTopRoute.textContent = `${topRoute} (${topRouteCount})`;
+
+				summaryRow.appendChild(tdFullBus);
+				summaryRow.appendChild(tdWheelchair);
+				summaryRow.appendChild(tdTopRoute);
+				summaryBody.appendChild(summaryRow);
+
+				summaryTable.appendChild(summaryHead);
+				summaryTable.appendChild(summaryBody);
+
+				// TABLE 2: The last 3 recent pass-ups 
+				const recordsTable = document.createElement("table");
+				const recordsHead = document.createElement("thead");
+				const recordsHeadRow = document.createElement("tr");
+
+				const thRoute = document.createElement("th");
+				const thType = document.createElement("th");
+				const thTime = document.createElement("th");
+
+				thRoute.textContent = "Route";
+				thType.textContent = "Incident Type";
+				thTime.textContent = "Time";
+
+				recordsHeadRow.appendChild(thRoute);
+				recordsHeadRow.appendChild(thType);
+				recordsHeadRow.appendChild(thTime);
+				recordsHead.appendChild(recordsHeadRow);
+
+				const recordsBody = document.createElement("tbody");
+
+				// Getting information about the last 3 pass ups
+				for (let i = 0; i < info.lastPassUps.length; i++) {
+					const passUp = info.lastPassUps[i]; 
+
+					// Strings with the information
+					const routeText = passUp[0];
+					const typeText = passUp[2];
+
+					// Breaking the time into hours, minutes and AM/PM
+					const timeStr = passUp[1];
+					let hours = Number(timeStr.substring(11, 13));
+					const minutes = timeStr.substring(14, 16);
+
+					let timeSymbol = "AM";
+					if (hours >= 12) {
+						timeSymbol = "PM";
+					}
+
+					// Converting from 24 hours to 12 hours
+					if (hours > 12) {
+						hours = hours - 12;
+					} else if (hours === 0) {
+						hours = 12;
+					}
+
+				const timeText = `${hours}:${minutes} ${timeSymbol}`;
+
+					const row = document.createElement("tr");
+
+					const tdRoute = document.createElement("td");
+					const tdType = document.createElement("td");
+					const tdTime = document.createElement("td");
+
+					tdRoute.textContent = routeText;
+					tdType.textContent = typeText;
+					tdTime.textContent = timeText;
+
+					row.appendChild(tdRoute);
+					row.appendChild(tdType);
+					row.appendChild(tdTime);
+					recordsBody.appendChild(row);
+				}
+
+				recordsTable.appendChild(recordsHead);
+				recordsTable.appendChild(recordsBody);
+
+				// Adding both tables to the javascript
+				container.appendChild(summaryTable);
+				container.appendChild(recordsTable);
 			}
+		} catch (error) {
+			console.error("Failed to fetch Transit Pass-ups data", error.message);
+			const p = document.createElement("p");
+				p.textContent = "The data could not be loaded. Please try again later.";
+				container.append(p)
 		}
-
-		// Table 1: Summary 
-		const summaryTable = document.createElement("table");
-		const summaryHead = document.createElement("thead");
-		const summaryHeadRow = document.createElement("tr");
-
-		const thFullBus = document.createElement("th");
-		const thWheelchair = document.createElement("th");
-		const thTopRoute = document.createElement("th");
-		
-		thFullBus.textContent = "Full Bus Pass-Ups";
-		thWheelchair.textContent = "Wheelchair Pass-Ups";
-		thTopRoute.textContent = "Most Reported Route";
-
-		summaryHeadRow.appendChild(thFullBus);
-		summaryHeadRow.appendChild(thWheelchair);
-		summaryHeadRow.appendChild(thTopRoute);
-		summaryHead.appendChild(summaryHeadRow);
-
-		// Creating the body of the table 1
-		const summaryBody = document.createElement("tbody");
-		const summaryRow = document.createElement("tr");
-
-		const tdFullBus = document.createElement("td");
-		const tdWheelchair = document.createElement("td");
-		const tdTopRoute = document.createElement("td");
-
-		tdFullBus.textContent = info["Full Bus Pass-Up"];
-		tdWheelchair.textContent = info["Wheelchair User Pass-Up"];		
-		tdTopRoute.textContent = `${topRoute} (${topRouteCount})`;
-
-		summaryRow.appendChild(tdFullBus);
-		summaryRow.appendChild(tdWheelchair);
-		summaryRow.appendChild(tdTopRoute);
-		summaryBody.appendChild(summaryRow);
-
-		summaryTable.appendChild(summaryHead);
-		summaryTable.appendChild(summaryBody);
-
-		// TABLE 2: The last 3 recent pass-ups 
-		const recordsTable = document.createElement("table");
-		const recordsHead = document.createElement("thead");
-		const recordsHeadRow = document.createElement("tr");
-
-		const thRoute = document.createElement("th");
-		const thType = document.createElement("th");
-		const thTime = document.createElement("th");
-
-		thRoute.textContent = "Route";
-		thType.textContent = "Incident Type";
-		thTime.textContent = "Time";
-
-		recordsHeadRow.appendChild(thRoute);
-		recordsHeadRow.appendChild(thType);
-		recordsHeadRow.appendChild(thTime);
-		recordsHead.appendChild(recordsHeadRow);
-
-		const recordsBody = document.createElement("tbody");
-
-		// Getting information about the last 3 pass ups
-		for (let i = 0; i < info.lastPassUps.length; i++) {
-			const passUp = info.lastPassUps[i]; 
-
-			// Strings with the information
-			const routeText = passUp[0];
-			const typeText = passUp[2];
-
-			// Breaking the time into hours, minutes and AM/PM
-			const timeStr = passUp[1];
-			let hours = Number(timeStr.substring(11, 13));
-			const minutes = timeStr.substring(14, 16);
-
-			let timeSymbol = "AM";
-			if (hours >= 12) {
-				timeSymbol = "PM";
-			}
-
-			// Converting from 24 hours to 12 hours
-			if (hours > 12) {
-				hours = hours - 12;
-			} else if (hours === 0) {
-				hours = 12;
-			}
-
-		const timeText = `${hours}:${minutes} ${timeSymbol}`;
-
-			const row = document.createElement("tr");
-
-			const tdRoute = document.createElement("td");
-			const tdType = document.createElement("td");
-			const tdTime = document.createElement("td");
-
-			tdRoute.textContent = routeText;
-			tdType.textContent = typeText;
-			tdTime.textContent = timeText;
-
-			row.appendChild(tdRoute);
-			row.appendChild(tdType);
-			row.appendChild(tdTime);
-			recordsBody.appendChild(row);
-		}
-
-		recordsTable.appendChild(recordsHead);
-		recordsTable.appendChild(recordsBody);
-
-		// Adding both tables to the javascript
-		container.appendChild(summaryTable);
-		container.appendChild(recordsTable);
-		
 	};
 
-	console.log(calculateRelevantInformation("2026-11-10"))
-	showData("2026-11-10")
+
+	console.log(calculateRelevantInformation("2030-01-02"))
+	showData("2030-01-02")
 });
