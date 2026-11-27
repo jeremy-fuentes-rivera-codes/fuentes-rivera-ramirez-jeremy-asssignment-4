@@ -39,16 +39,14 @@ document.addEventListener("DOMContentLoaded", () => {
 					wheelchairCounter++;
 				}
 
-				// Counting the pass-ups of each route
-				let route = record.route_number;
-				if (route === undefined) {
-					route = "Unknown";
-				}
-
-				if (routeCounts[route] === undefined) {
-					routeCounts[route] = 1;
-				} else {
-					routeCounts[route]++;
+				// Counting the pass-ups of each route(records without a route are skipped)
+				const route = record.route_number;
+				if (route !== undefined) {
+					if (routeCounts[route] === undefined) {
+						routeCounts[route] = 1;
+					} else {
+						routeCounts[route]++;
+					}
 				}
 			}
 
