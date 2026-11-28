@@ -74,7 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
 	 *          of pass-ups.
 	 */
 	const findTopRoute = (routeCounts) => {
-		// Route with the most pass-ups
 		let topRoute = null;
 		let topRouteCount = 0;
 
@@ -145,10 +144,9 @@ document.addEventListener("DOMContentLoaded", () => {
 	 * Converts a date-time string to a time in the 12-hour format.
 	 *
 	 * param: timeStr  The date-time from the API.
-	 * return:         The time with AM or PM(for example "8:03 PM)"
+	 * return:         The time with AM or PM(for example "8:03 PM")
 	 */
 	const formatTime = (timeStr) => {
-		// Breaking the time into hours, minutes and AM/PM
 		let hours = Number(timeStr.substring(11, 13));
 		const minutes = timeStr.substring(14, 16);
 
@@ -227,7 +225,7 @@ document.addEventListener("DOMContentLoaded", () => {
 	 *                    per pass-up. It also has the time in 12-hour format.
 	 */
 	const buildRecordsTable = (lastPassUps) => {
-		// The last 3 recent pass-ups 
+		// Creating the header part of the table 2
 		const recordsTable = document.createElement("table");
 		const recordsHead = document.createElement("thead");
 		const recordsHeadRow = document.createElement("tr");
@@ -323,6 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
 			}
 		} catch (error) {
 			console.error("Failed to fetch Transit Pass-ups data", error.message);
+			container.innerHTML = "";
 			const p = document.createElement("p");
 			p.textContent = "The data could not be loaded. Please try again later.";
 			container.append(p)
