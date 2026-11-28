@@ -31,21 +31,20 @@ document.addEventListener("DOMContentLoaded", () => {
 			const routeCounts = {};
 
 			for (let i = 0; i < records.length; i++) {
-				const record = records[i];
+				const { pass_up_type, route_number } = records[i];
 
-				if (record.pass_up_type === "Full Bus Pass-Up") {
+				if (pass_up_type === "Full Bus Pass-Up") {
 					fullBusCounter++;
-				} else if (record.pass_up_type === "Wheelchair User Pass-Up") {
+				} else if (pass_up_type === "Wheelchair User Pass-Up") {
 					wheelchairCounter++;
 				}
 
 				// Counting the pass-ups of each route(records without a route are skipped)
-				const route = record.route_number;
-				if (route !== undefined) {
-					if (routeCounts[route] === undefined) {
-						routeCounts[route] = 1;
+				if (route_number !== undefined) {
+					if (routeCounts[route_number] === undefined) {
+						routeCounts[route_number] = 1;
 					} else {
-						routeCounts[route]++;
+						routeCounts[route_number]++;
 					}
 				}
 			}
@@ -95,6 +94,14 @@ document.addEventListener("DOMContentLoaded", () => {
 				p.textContent = "No pass-ups were found for this date. Please choose another date.";
 				container.append(p)
 			} else {
+				// The const will be used below
+				const {
+					"Full Bus Pass-Up": fullBusCount,
+					"Wheelchair User Pass-Up": wheelchairCount,
+					lastPassUps,
+				} = info;
+
+
 				// Finding the key that is the route name
 				let topRoute = "";
 				let topRouteCount = 0;
@@ -131,8 +138,8 @@ document.addEventListener("DOMContentLoaded", () => {
 				const tdWheelchair = document.createElement("td");
 				const tdTopRoute = document.createElement("td");
 
-				tdFullBus.textContent = info["Full Bus Pass-Up"];
-				tdWheelchair.textContent = info["Wheelchair User Pass-Up"];		
+				tdFullBus.textContent = fullBusCount;
+				tdWheelchair.textContent = wheelchairCount;		
 				tdTopRoute.textContent = `${topRoute} (${topRouteCount})`;
 
 				summaryRow.appendChild(tdFullBus);
@@ -164,15 +171,10 @@ document.addEventListener("DOMContentLoaded", () => {
 				const recordsBody = document.createElement("tbody");
 
 				// Getting information about the last 3 pass ups
-				for (let i = 0; i < info.lastPassUps.length; i++) {
-					const passUp = info.lastPassUps[i]; 
-
-					// Strings with the information
-					const routeText = passUp[0];
-					const typeText = passUp[2];
+				for (let i = 0; i < lastPassUps.length; i++) {
+					const [routeText, timeStr, typeText] = lastPassUps[i];
 
 					// Breaking the time into hours, minutes and AM/PM
-					const timeStr = passUp[1];
 					let hours = Number(timeStr.substring(11, 13));
 					const minutes = timeStr.substring(14, 16);
 
